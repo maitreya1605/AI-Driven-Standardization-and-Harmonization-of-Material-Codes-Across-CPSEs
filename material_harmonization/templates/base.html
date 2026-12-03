@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CPSE Material Harmonizer{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Enterprise Bar -->
+    <div
+        class="bg-gradient-to-r from-slate-900 via-sky-900 to-slate-900 text-white text-xs py-1.5 px-4 sm:px-8 border-b border-slate-700 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-medium">CPSE Material Standardization & Harmonization Portal</span>
+            {% if request.user.is_authenticated %}
+            <span class="hidden md:inline text-slate-400">|</span>
+            <span class="hidden md:inline text-slate-300">
+                {{ request.user.username }} ({{ request.user.role }}{% if request.user.organization %} @ {{
+                request.user.organization.organization_code }}{% else %} @ GLOBAL{% endif %})
+            </span>
+            {% endif %}
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="/api/docs/" target="_blank"
+                class="text-sky-300 hover:text-white font-mono flex items-center space-x-1">
+                <span>Swagger API</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+            <a href="/admin/" target="_blank" class="text-slate-300 hover:text-white">Admin</a>
+            {% if request.user.is_authenticated %}
+            <form action="{% url 'portal-logout' %}" method="POST" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="text-rose-300 hover:text-white cursor-pointer">Logout</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between h-16 items-center">
+            <a href="{% url 'portal-dashboard' %}" class="flex items-center space-x-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-700 to-sky-500 flex items-center justify-center text-white shadow">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-bold text-lg text-slate-900 leading-tight">CPSE Material AI</div>
+                    <div class="text-xs text-slate-500 font-medium">Django MVT + SBERT Harmonizer</div>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex space-x-1">
+                <a href="{% url 'portal-dashboard' %}"
+                    class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'portal-dashboard' %}bg-sky-50 text-sky-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Dashboard</a>
+                <a href="{% url 'portal-materials' %}"
+                    class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'portal-materials' %}bg-sky-50 text-sky-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Materials
+                    Catalog</a>
+                <a href="{% url 'portal-duplicates' %}"
+                    class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'portal-duplicates' %}bg-sky-50 text-sky-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+                    Duplicate Review <span
+                        class="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.5 rounded-full font-semibold ml-1">AI</span>
+                </a>
+                <a href="{% url 'portal-standardization' %}"
+                    class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'portal-standardization' %}bg-sky-50 text-sky-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Standardization</a>
+                <a href="{% url 'portal-import' %}"
+                    class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'portal-import' %}bg-sky-50 text-sky-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">CSV/Excel
+                    Import</a>
+                <a href="{% url 'portal-audit' %}"
+                    class="px-3 py-2 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'portal-audit' %}bg-sky-50 text-sky-700 font-semibold{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Audit
+                    Trail</a>
+            </nav>
+
+            <form action="{% url 'portal-dedup-run' %}" method="POST">
+                {% csrf_token %}
+                <button type="submit"
+                    class="bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm flex items-center space-x-1.5 cursor-pointer">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Run Deduplication</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        {% if messages %}
+        {% for message in messages %}
+        <div
+            class="mb-3 p-3.5 rounded-xl border text-sm font-medium {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800{% elif message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-800{% else %}bg-sky-50 border-sky-200 text-sky-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-slate-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <span>CPSE Material Harmonization Platform • Django Templates + DRF + PostgreSQL</span>
+            <a href="/api/docs/" target="_blank" class="text-sky-600 hover:underline">OpenAPI Swagger</a>
+        </div>
+    </footer>
+
+    <script>lucide.createIcons();</script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

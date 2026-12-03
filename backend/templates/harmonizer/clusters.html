@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Cross-CPSE Duplicate Clusters{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Cross-Enterprise Material Clusters</h1>
+            <p class="text-sm text-slate-500 mt-0.5">AI-discovered duplicate or identical items procured by multiple
+                CPSEs under distinct local material codes</p>
+        </div>
+        <div class="flex items-center space-x-2">
+            <span
+                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                <i data-lucide="network" class="w-3.5 h-3.5 mr-1"></i> {{ total_clusters }} Cross-CPSE Clusters Found
+            </span>
+        </div>
+    </div>
+
+    <!-- Cluster Cards -->
+    <div class="space-y-4">
+        {% for cluster in clusters %}
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div
+                class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div class="flex items-center space-x-3">
+                    <span
+                        class="w-7 h-7 rounded-lg bg-purple-600 text-white font-bold text-xs flex items-center justify-center">
+                        #{{ cluster.cluster_id }}
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900">
+                            Candidate Cluster: {{ cluster.size }} materials across {{ cluster.cross_enterprise_count }}
+                            CPSEs
+                        </h3>
+                        <div class="text-xs text-slate-500">
+                            Enterprises involved:
+                            {% for c in cluster.cpses_involved %}
+                            <span class="font-mono font-bold text-slate-700 mr-1">{{ c }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4 text-xs">
+                    <div>
+                        <span class="text-slate-400">Total Qty:</span>
+                        <span class="font-mono font-bold text-slate-800 ml-1">{{ cluster.total_annual_qty }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400">Annual Spend:</span>
+                        <span class="font-mono font-bold text-emerald-700 ml-1">₹{{
+                            cluster.total_annual_spend|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cluster Items Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-50/50 uppercase font-semibold text-slate-400 border-b border-slate-100">
+                        <tr>
+                            <th class="px-4 py-2.5">CPSE</th>
+                            <th class="px-4 py-2.5">Local Code</th>
+                            <th class="px-4 py-2.5">Local Description</th>
+                            <th class="px-4 py-2.5 text-right">Unit Price</th>
+                            <th class="px-4 py-2.5 text-center">Qty</th>
+                            <th class="px-4 py-2.5 text-right">Spend</th>
+                            <th class="px-4 py-2.5 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for mat in cluster.materials %}
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-4 py-2 font-bold font-mono text-slate-800">{{ mat.cpse.code }}</td>
+                            <td class="px-4 py-2 font-mono text-slate-600">{{ mat.local_material_code }}</td>
+                            <td class="px-4 py-2 font-medium text-slate-900">{{ mat.local_description }}</td>
+                            <td class="px-4 py-2 text-right font-mono text-slate-800">₹{{ mat.unit_price|floatformat:2
+                                }}</td>
+                            <td class="px-4 py-2 text-center font-mono">{{ mat.annual_procurement_qty }}</td>
+                            <td class="px-4 py-2 text-right font-mono text-slate-800">₹{{ mat.annual_spend|floatformat:2
+                                }}</td>
+                            <td class="px-4 py-2 text-center">
+                                <a href="{% url 'material-detail' mat.id %}"
+                                    class="text-sky-600 hover:underline font-medium">
+                                    Harmonize
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% empty %}
+        <div class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400">
+            <i data-lucide="check-circle" class="w-10 h-10 text-emerald-500 mx-auto mb-2"></i>
+            <p class="font-medium text-slate-700">No unmapped cross-CPSE duplicate clusters detected!</p>
+            <p class="text-xs text-slate-400 mt-1">All materials are currently mapped or distinct.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

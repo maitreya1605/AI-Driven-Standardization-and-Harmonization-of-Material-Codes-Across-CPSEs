@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+
+{% block title %}Executive Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Quick Actions -->
+    <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Cross-CPSE Material Standardization Dashboard
+            </h1>
+            <p class="text-sm text-slate-500 mt-0.5">Real-time harmonization progress, cross-enterprise catalog
+                deduplication, and bulk savings arbitrage</p>
+        </div>
+        <div class="flex items-center space-x-2.5">
+            <a href="{% url 'workbench' %}?status=AI_RECOMMENDED"
+                class="inline-flex items-center space-x-1.5 px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold hover:bg-amber-100 transition">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>Review Queue ({{ ai_recommended_count }})</span>
+            </a>
+            <a href="{% url 'ai-tester' %}"
+                class="inline-flex items-center space-x-1.5 px-3 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold hover:bg-indigo-100 transition">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span>AI Playground</span>
+            </a>
+            <a href="{% url 'catalog-upload' %}"
+                class="inline-flex items-center space-x-1.5 px-3 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50 transition shadow-sm">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>Upload Catalog</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Harmonization Coverage -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Standardization
+                        Coverage</span>
+                    <div class="mt-2 text-3xl font-bold text-slate-900">{{ coverage_pct }}%</div>
+                    <div class="text-xs text-slate-500 mt-1 font-medium">{{ approved_count }} of {{ total_materials }}
+                        items harmonized</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="mt-4 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="bg-sky-600 h-2 rounded-full" style="width: {{ coverage_pct }}%"></div>
+            </div>
+        </div>
+
+        <!-- Total Cross-CPSE Savings Arbitrage -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-emerald-600 uppercase">Procurement
+                        Arbitrage</span>
+                    <div class="mt-2 text-3xl font-bold text-emerald-700">₹{{ total_potential_savings|floatformat:0 }}
+                    </div>
+                    <div class="text-xs text-emerald-600 mt-1 font-medium">{{ savings_percentage }}% bulk consolidation
+                        savings</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="trending-down" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-xs text-slate-400 flex items-center space-x-1">
+                <span>Calculated against minimum CPSE benchmark rates</span>
+            </div>
+        </div>
+
+        <!-- Total Enterprises & Master Codes -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Integrated CPSEs</span>
+                    <div class="mt-2 text-3xl font-bold text-slate-900">{{ total_cpses }}</div>
+                    <div class="text-xs text-slate-500 mt-1 font-medium">Mapped to {{ total_standard_codes }} Standard
+                        Codes</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <i data-lucide="building-2" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-xs text-slate-500 font-mono">
+                ONGC, IOCL, NTPC, BHEL, SAIL...
+            </div>
+        </div>
+
+        <!-- Pending Review Queue -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-amber-600 uppercase">AI Recommendations
+                        Queue</span>
+                    <div class="mt-2 text-3xl font-bold text-amber-700">{{ ai_recommended_count }}</div>
+                    <div class="text-xs text-slate-500 mt-1 font-medium">{{ pending_count }} pending initial matching
+                    </div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'workbench' %}?status=AI_RECOMMENDED"
+                    class="text-xs text-amber-700 font-semibold hover:underline flex items-center space-x-1">
+                    <span>Review & Approve AI Suggestions &rarr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- CPSE Catalog Volume & Spend -->
+        <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-base text-slate-800 flex items-center space-x-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i>
+                    <span>CPSE Catalog Distribution & Spend (₹ Lakhs)</span>
+                </h3>
+            </div>
+            <div class="h-64">
+                <canvas id="cpseChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Harmonization Status Donut -->
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-base text-slate-800 flex items-center space-x-2">
+                    <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Status Distribution</span>
+                </h3>
+            </div>
+            <div class="h-64 flex items-center justify-center">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Procurement Arbitrage Opportunities -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div
+            class="p-5 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+                <h3 class="font-bold text-base text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="gem" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Top Cross-CPSE Price Arbitrage Opportunities</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">Identical standard items purchased at divergent prices across
+                    different public sector enterprises</p>
+            </div>
+            <a href="{% url 'standard-codes' %}" class="text-xs font-semibold text-cpse-600 hover:text-cpse-800">
+                View All Standards &rarr;
+            </a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="px-5 py-3">Master Standard Code</th>
+                        <th class="px-5 py-3">Standard Item Description</th>
+                        <th class="px-5 py-3 text-center">CPSEs Procuring</th>
+                        <th class="px-5 py-3 text-right">Min Discovered Price</th>
+                        <th class="px-5 py-3 text-right">Max Price</th>
+                        <th class="px-5 py-3 text-center">Price Spread</th>
+                        <th class="px-5 py-3 text-right text-emerald-700">Total Potential Savings</th>
+                        <th class="px-5 py-3 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-normal">
+                    {% for item in savings_opportunities %}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-5 py-3 font-mono font-semibold text-cpse-700 text-xs">
+                            {{ item.standard_code }}
+                        </td>
+                        <td class="px-5 py-3 font-medium text-slate-800">
+                            {{ item.standard_name|truncatechars:55 }}
+                        </td>
+                        <td class="px-5 py-3 text-center">
+                            <span
+                                class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-100">
+                                {{ item.total_cpse_count }} CPSEs
+                            </span>
+                        </td>
+                        <td class="px-5 py-3 text-right font-mono text-emerald-700 font-semibold">
+                            ₹{{ item.min_price|floatformat:2 }}
+                        </td>
+                        <td class="px-5 py-3 text-right font-mono text-slate-700">
+                            ₹{{ item.max_price|floatformat:2 }}
+                        </td>
+                        <td class="px-5 py-3 text-center">
+                            <span
+                                class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold {% if item.price_spread_percent > 50 %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+                                +{{ item.price_spread_percent }}%
+                            </span>
+                        </td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-emerald-700">
+                            ₹{{ item.potential_savings|floatformat:0 }}
+                        </td>
+                        <td class="px-5 py-3 text-center">
+                            <a href="{% url 'standard-codes' %}?q={{ item.standard_code }}"
+                                class="text-xs text-sky-600 hover:text-sky-800 font-medium hover:underline">
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-5 py-8 text-center text-slate-400">
+                            No harmonized multi-CPSE materials found yet. Run AI Batch Harmonization to discover
+                            savings.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Harmonization Activity Stream -->
+    <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 mb-3 flex items-center space-x-2">
+            <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+            <span>Recent Standardization & Audit Log Stream</span>
+        </h3>
+        <div class="divide-y divide-slate-100">
+            {% for act in recent_activities %}
+            <div class="py-2.5 flex items-center justify-between text-xs">
+                <div class="flex items-center space-x-3">
+                    <span class="font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                        {{ act.material.cpse.code }}
+                    </span>
+                    <span class="font-mono text-slate-600">{{ act.material.local_material_code }}</span>
+                    <span class="text-slate-400">&rarr;</span>
+                    <span class="font-semibold text-cpse-700">{{ act.to_code }}</span>
+                    <span class="text-slate-500 hidden sm:inline">({{ act.action }})</span>
+                </div>
+                <div class="flex items-center space-x-3 text-slate-400">
+                    <span class="font-medium text-slate-600">{{ act.performed_by }}</span>
+                    <span>{{ act.timestamp|date:"M d, H:i" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-4 text-slate-400 text-xs">No audit logs recorded yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // CPSE Bar Chart
+    const cpseCtx = document.getElementById('cpseChart').getContext('2d');
+    const cpseLabels = {{ cpse_chart_labels_json| safe }};
+    const cpseCounts = {{ cpse_chart_counts_json| safe }};
+    const cpseSpends = {{ cpse_chart_spends_json| safe }};
+
+    new Chart(cpseCtx, {
+        type: 'bar',
+        data: {
+            labels: cpseLabels,
+            datasets: [
+                {
+                    label: 'Material Items Count',
+                    data: cpseCounts,
+                    backgroundColor: 'rgba(2, 132, 199, 0.8)',
+                    borderRadius: 6,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Spend (₹ Lakhs)',
+                    data: cpseSpends,
+                    backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                    borderRadius: 6,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: { display: true, text: 'Item Count' }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: 'Spend (₹ Lakhs)' }
+                }
+            }
+        }
+    });
+
+    // Status Donut Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const statusCounts = {{ status_counts_json| safe }};
+
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Approved', 'AI Recommended', 'Pending Match', 'Rejected'],
+            datasets: [{
+                data: statusCounts,
+                backgroundColor: [
+                    '#059669', // Approved - Emerald
+                    '#f59e0b', // AI Rec - Amber
+                    '#64748b', // Pending - Slate
+                    '#e11d48'  // Rejected - Rose
+                ],
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endblock %}

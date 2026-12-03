@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Standardization & Harmonization{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="pb-2 border-b border-slate-200">
+        <h1 class="text-2xl font-bold text-slate-900">Standardization & National Code Harmonization</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Approve standardized material proposals and map multiple CPSE codes to
+            a single national identity</p>
+    </div>
+
+    <!-- Standard Materials -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 font-bold text-base text-slate-900">Standard Material Proposals ({{
+            standards|length }})</div>
+        <div class="divide-y divide-slate-100">
+            {% for std in standards %}
+            <div class="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span
+                            class="font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-100">{{
+                            std.common_material_code }}</span>
+                        <span class="text-xs text-slate-500">{{ std.category }}</span>
+                        <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-semibold">{{ std.status
+                            }}</span>
+                    </div>
+                    <div class="text-sm font-semibold text-slate-900 mt-1">{{ std.standardized_description }}</div>
+                </div>
+                {% if std.status != 'APPROVED' %}
+                <form action="{% url 'portal-standard-approve' std.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer">Approve
+                        Standard</button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="p-6 text-center text-slate-400 text-xs">No standard proposals yet. Generate one from Materials
+                Catalog.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Harmonization Mapping Form -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h2 class="font-bold text-base text-slate-900">Map CPSE Materials to Common National Code</h2>
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="map">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <select name="standard_material_id" required
+                    class="w-full sm:w-96 p-2 text-sm border border-slate-300 rounded-lg">
+                    <option value="">-- Select Standard Material --</option>
+                    {% for std in standards %}
+                    <option value="{{ std.id }}">{{ std.common_material_code }} - {{
+                        std.standardized_description|truncatechars:50 }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit"
+                    class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-lg cursor-pointer">Harmonize
+                    Selected</button>
+            </div>
+            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100">
+                {% for m in materials %}
+                <label class="flex items-center space-x-3 p-2.5 text-xs hover:bg-slate-50 cursor-pointer">
+                    <input type="checkbox" name="material_ids" value="{{ m.id }}">
+                    <span class="font-mono font-bold text-slate-700">{{ m.organization.organization_code }}</span>
+                    <span class="font-mono text-slate-500">{{ m.original_material_code }}</span>
+                    <span class="text-slate-800 truncate">{{ m.original_description }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Mappings -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200 font-bold text-base text-slate-900">Active Harmonization Mappings
+        </div>
+        <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 uppercase font-semibold text-slate-500 border-b border-slate-200">
+                <tr>
+                    <th class="px-4 py-3">CPSE</th>
+                    <th class="px-4 py-3">Original Code</th>
+                    <th class="px-4 py-3">Common National Code</th>
+                    <th class="px-4 py-3">Standardized Description</th>
+                    <th class="px-4 py-3 text-center">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for mp in mappings %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-bold font-mono">{{ mp.material.organization.organization_code }}</td>
+                    <td class="px-4 py-2.5 font-mono">{{ mp.material.original_material_code }}</td>
+                    <td class="px-4 py-2.5 font-mono font-bold text-sky-700">{{
+                        mp.standard_material.common_material_code }}</td>
+                    <td class="px-4 py-2.5 text-slate-800">{{ mp.standard_material.standardized_description }}</td>
+                    <td class="px-4 py-2.5 text-center"><span
+                            class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">{{
+                            mp.approval_status }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-slate-400">No mappings yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ standard_code.standard_code }} - Master Detail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Breadcrumb & Back -->
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+        <a href="{% url 'standard-codes' %}" class="hover:text-slate-800">Master Taxonomy</a>
+        <span>/</span>
+        <span class="font-mono font-semibold text-slate-800">{{ standard_code.standard_code }}</span>
+    </div>
+
+    <!-- Master Header Card -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <div class="flex items-center space-x-3">
+                    <span
+                        class="font-mono text-sm font-bold text-cpse-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-100">
+                        {{ standard_code.standard_code }}
+                    </span>
+                    <span class="text-xs font-mono text-slate-500">UNSPSC: {{ standard_code.unspsc_code }}</span>
+                    <span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">{{
+                        standard_code.category.name }}</span>
+                </div>
+                <h1 class="text-xl font-bold text-slate-900 mt-2">{{ standard_code.standard_name }}</h1>
+                <div class="text-xs text-slate-500 mt-1 flex items-center space-x-3">
+                    <span>Noun: <strong>{{ standard_code.noun }}</strong></span>
+                    <span>•</span>
+                    <span>Modifier: <strong>{{ standard_code.modifier|default:"None" }}</strong></span>
+                    <span>•</span>
+                    <span>Standard UOM: <strong>{{ standard_code.standard_uom }}</strong></span>
+                </div>
+            </div>
+
+            <div class="text-right bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="text-xs text-slate-500">Reference Benchmark Price</div>
+                <div class="text-2xl font-bold font-mono text-slate-900">₹{{
+                    standard_code.benchmark_unit_price|floatformat:2 }}</div>
+                <div class="text-[11px] text-slate-400">per {{ standard_code.standard_uom }}</div>
+            </div>
+        </div>
+
+        <!-- Specifications Breakdown -->
+        {% if standard_code.specifications %}
+        <div class="mt-5 pt-4 border-t border-slate-100">
+            <span class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Standard Technical
+                Specifications</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                {% for k, v in standard_code.specifications.items %}
+                <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div class="text-[11px] text-slate-500 uppercase">{{ k }}</div>
+                    <div class="text-xs font-semibold text-slate-800 mt-0.5">{{ v }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Arbitrage & Cross-CPSE Savings Analysis -->
+    <div class="bg-gradient-to-r from-emerald-900 via-cpse-900 to-slate-900 rounded-xl p-6 text-white shadow-md">
+        <div
+            class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-emerald-700/50 pb-4">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Public Sector Procurement
+                    Arbitrage</span>
+                <h2 class="text-lg font-bold text-white mt-1">Cross-Enterprise Savings Calculator</h2>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-slate-300">Total Arbitrage Realization Potential</span>
+                <div class="text-2xl font-extrabold font-mono text-emerald-300">₹{{
+                    analysis.potential_savings|floatformat:0 }}</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 text-center">
+            <div class="bg-white/10 rounded-lg p-3">
+                <div class="text-xs text-slate-300">Procuring CPSEs</div>
+                <div class="text-xl font-bold font-mono mt-1 text-white">{{ analysis.total_cpse_count }} Enterprises
+                </div>
+            </div>
+            <div class="bg-white/10 rounded-lg p-3">
+                <div class="text-xs text-slate-300">Min Discovered Price</div>
+                <div class="text-xl font-bold font-mono mt-1 text-emerald-300">₹{{ analysis.min_price|floatformat:2 }}
+                </div>
+            </div>
+            <div class="bg-white/10 rounded-lg p-3">
+                <div class="text-xs text-slate-300">Max CPSE Price</div>
+                <div class="text-xl font-bold font-mono mt-1 text-rose-300">₹{{ analysis.max_price|floatformat:2 }}
+                </div>
+            </div>
+            <div class="bg-white/10 rounded-lg p-3">
+                <div class="text-xs text-slate-300">Price Disparity Spread</div>
+                <div class="text-xl font-bold font-mono mt-1 text-amber-300">+{{ analysis.price_spread_percent }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Individual CPSE Procurement Table -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+            <h3 class="font-bold text-base text-slate-900">Procurement Across Integrated CPSEs</h3>
+            <p class="text-xs text-slate-500 mt-0.5">How each enterprise currently codes, procures, and prices this
+                standard material</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="px-5 py-3">CPSE</th>
+                        <th class="px-5 py-3">Local Material Code</th>
+                        <th class="px-5 py-3">Local Description</th>
+                        <th class="px-5 py-3 text-right">Unit Price</th>
+                        <th class="px-5 py-3 text-center">Annual Qty</th>
+                        <th class="px-5 py-3 text-right">Annual Spend</th>
+                        <th class="px-5 py-3 text-right text-emerald-700">Potential Savings</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-normal">
+                    {% for row in analysis.procurement_breakdown %}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-5 py-3 font-bold text-slate-900">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-mono">
+                                {{ row.cpse_code }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-3 font-mono text-xs text-slate-700">{{ row.local_material_code }}</td>
+                        <td class="px-5 py-3 text-xs text-slate-600">{{ row.cpse_name }}</td>
+                        <td
+                            class="px-5 py-3 text-right font-mono font-semibold {% if row.unit_price == analysis.min_price %}text-emerald-700{% else %}text-slate-900{% endif %}">
+                            ₹{{ row.unit_price|floatformat:2 }}
+                            {% if row.unit_price == analysis.min_price %}
+                            <span
+                                class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded ml-1 font-sans">Min</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-3 text-center font-mono text-xs">{{ row.annual_qty }}</td>
+                        <td class="px-5 py-3 text-right font-mono text-xs text-slate-800">₹{{
+                            row.annual_spend|floatformat:2 }}</td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-emerald-700">
+                            {% if row.savings_potential > 0 %}
+                            ₹{{ row.savings_potential|floatformat:0 }}
+                            {% else %}
+                            <span class="text-slate-400 font-normal">Benchmark Ref</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-5 py-8 text-center text-slate-400">
+                            No CPSE materials mapped to this code yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Harmonization Audit Trail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Governance & Compliance Audit Trail</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Chronological immutable record of all AI predictions, user
+                approvals, rejections, and manual overrides</p>
+        </div>
+        <div>
+            <a href="/api/audit-logs/" target="_blank"
+                class="text-xs text-sky-600 hover:text-sky-800 font-semibold font-mono flex items-center space-x-1">
+                <span>Export JSON via API</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">Timestamp</th>
+                        <th class="px-4 py-3">CPSE & Local Material</th>
+                        <th class="px-4 py-3">Action</th>
+                        <th class="px-4 py-3">Transition</th>
+                        <th class="px-4 py-3 text-center">Confidence</th>
+                        <th class="px-4 py-3">Performed By</th>
+                        <th class="px-4 py-3">Comments</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-normal">
+                    {% for log in page_obj %}
+                    <tr class="hover:bg-slate-50 transition text-xs">
+                        <td class="px-4 py-2.5 font-mono text-slate-500 whitespace-nowrap">
+                            {{ log.timestamp|date:"Y-m-d H:i:s" }}
+                        </td>
+                        <td class="px-4 py-2.5">
+                            <span class="font-bold text-slate-800 mr-1">[{{ log.material.cpse.code }}]</span>
+                            <span class="font-mono text-slate-600">{{ log.material.local_material_code }}</span>
+                        </td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">
+                            {% if log.action == 'APPROVED' or log.action == 'AUTO_APPROVED' %}
+                            <span
+                                class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {{ log.action }}
+                            </span>
+                            {% elif log.action == 'REJECTED' %}
+                            <span
+                                class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                {{ log.action }}
+                            </span>
+                            {% elif log.action == 'MANUAL_OVERRIDE' %}
+                            <span
+                                class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                {{ log.action }}
+                            </span>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-50 text-sky-700">
+                                {{ log.action }}
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-2.5 font-mono">
+                            <span class="text-slate-400">{{ log.from_code }}</span>
+                            <span class="text-slate-400 mx-1">&rarr;</span>
+                            <span class="font-bold text-cpse-700">{{ log.to_code }}</span>
+                        </td>
+                        <td class="px-4 py-2.5 text-center font-mono font-semibold">
+                            {% if log.confidence > 0 %}
+                            {% widthratio log.confidence 1 100 %}%
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-2.5 text-slate-700 font-medium whitespace-nowrap">
+                            {{ log.performed_by }}
+                        </td>
+                        <td class="px-4 py-2.5 text-slate-500 max-w-xs truncate">
+                            {{ log.comment }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-4 py-12 text-center text-slate-400">
+                            No audit log entries recorded yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600">
+            <div>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+            <div class="flex space-x-1">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}"
+                    class="px-3 py-1 bg-white border rounded">Previous</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-1 bg-white border rounded">Next</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ material.local_material_code }} - CPSE Material Record{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Breadcrumb -->
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+        <a href="{% url 'workbench' %}" class="hover:text-slate-800">Workbench</a>
+        <span>/</span>
+        <span class="font-bold text-slate-700">{{ material.cpse.code }}</span>
+        <span>/</span>
+        <span class="font-mono text-slate-800">{{ material.local_material_code }}</span>
+    </div>
+
+    <!-- Main Overview Card -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-5">
+            <div>
+                <div class="flex items-center space-x-2.5">
+                    <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-900 font-mono font-bold text-sm">
+                        {{ material.cpse.code }}
+                    </span>
+                    <span class="font-mono font-bold text-lg text-slate-800">{{ material.local_material_code }}</span>
+                    <!-- Status Badge -->
+                    {% if material.harmonization_status == 'APPROVED' %}
+                    <span
+                        class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Approved</span>
+                    {% elif material.harmonization_status == 'AI_RECOMMENDED' %}
+                    <span
+                        class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">AI
+                        Recommended</span>
+                    {% elif material.harmonization_status == 'REJECTED' %}
+                    <span
+                        class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Flagged
+                        / Rejected</span>
+                    {% else %}
+                    <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">Pending</span>
+                    {% endif %}
+                </div>
+                <h1 class="text-xl font-bold text-slate-900 mt-2">{{ material.local_description }}</h1>
+                <div class="text-xs text-slate-500 mt-1">
+                    {{ material.cpse.name }} • Sector: {{ material.cpse.sector }}
+                </div>
+            </div>
+
+            <!-- Quick Approval / Actions -->
+            <div class="flex items-center space-x-2">
+                {% if material.harmonized_code and material.harmonization_status != 'APPROVED' %}
+                <form action="{% url 'material-approve' material.id %}" method="POST" class="inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center space-x-1.5 shadow">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Approve Match</span>
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if material.harmonization_status != 'REJECTED' %}
+                <form action="{% url 'material-reject' material.id %}" method="POST" class="inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center space-x-1.5">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                        <span>Reject</span>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Procurement & Pricing Details -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <span class="text-[11px] text-slate-500 uppercase font-semibold">Local Unit Price</span>
+                <div class="text-base font-bold font-mono text-slate-900 mt-0.5">₹{{ material.unit_price|floatformat:2
+                    }}</div>
+                <div class="text-[10px] text-slate-400">UOM: {{ material.local_uom }}</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <span class="text-[11px] text-slate-500 uppercase font-semibold">Annual Procurement Qty</span>
+                <div class="text-base font-bold font-mono text-slate-900 mt-0.5">{{ material.annual_procurement_qty }}
+                </div>
+                <div class="text-[10px] text-slate-400">Procured yearly</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <span class="text-[11px] text-slate-500 uppercase font-semibold">Total Annual Spend</span>
+                <div class="text-base font-bold font-mono text-slate-900 mt-0.5">₹{{ material.annual_spend|floatformat:2
+                    }}</div>
+                <div class="text-[10px] text-slate-400">Total outlay</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <span class="text-[11px] text-slate-500 uppercase font-semibold">Price vs Benchmark</span>
+                {% if material.harmonized_code %}
+                <div
+                    class="text-base font-bold font-mono mt-0.5 {% if material.price_variance > 0 %}text-rose-600{% elif material.price_variance < 0 %}text-emerald-600{% else %}text-slate-600{% endif %}">
+                    {{ material.price_variance_percentage }}%
+                </div>
+                <div class="text-[10px] text-slate-400">Ref: ₹{{
+                    material.harmonized_code.benchmark_unit_price|floatformat:2 }}</div>
+                {% else %}
+                <div class="text-xs text-slate-400 mt-1">No benchmark yet</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- AI Engine Analysis Section -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">AI Engine Processing & Extracted
+                Parameters</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">Normalized ERP Description:</span>
+                    <div class="font-mono text-slate-900 mt-1">{{
+                        material.clean_description|default:material.local_description }}</div>
+                    <div class="mt-3 font-bold text-slate-700">AI Match Rationale:</div>
+                    <div class="text-slate-600 mt-0.5">{{ material.ai_explanation|default:"No explanation recorded." }}
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">Extracted Physical Parameters:</span>
+                    {% if material.extracted_attributes %}
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        {% for k, v in material.extracted_attributes.items %}
+                        <div class="bg-white p-2 rounded border border-slate-200">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">{{ k }}</span>
+                            <div class="font-mono font-bold text-slate-800 text-xs mt-0.5">{{ v }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-slate-400 italic mt-2">No specific regex attributes extracted.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Taxonomy Remap Card -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 mb-1">Manual Master Taxonomy Remap</h3>
+        <p class="text-xs text-slate-500 mb-4">Override the AI match and assign this material to a specific canonical
+            Master Harmonized Code</p>
+
+        <form action="{% url 'material-remap' material.id %}" method="POST"
+            class="flex flex-col sm:flex-row gap-3 items-center">
+            {% csrf_token %}
+            <select name="standard_code_id" required
+                class="w-full sm:w-96 p-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="">-- Select Master Standard Code --</option>
+                {% for std in standard_codes %}
+                <option value="{{ std.id }}" {% if material.harmonized_code and material.harmonized_code.id == std.id %}selected{% endif %}>
+                    {{ std.standard_code }} - {{ std.standard_name|truncatechars:45 }} (₹{{ std.benchmark_unit_price|floatformat:0 }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit"
+                class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+                Assign & Remap
+            </button>
+        </form>
+    </div>
+
+    <!-- Audit History for this Material -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-bold text-base text-slate-900 mb-3">Audit Trail for this Material</h3>
+        <div class="divide-y divide-slate-100">
+            {% for log in audit_logs %}
+            <div class="py-2.5 flex items-center justify-between text-xs">
+                <div class="flex items-center space-x-3">
+                    <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">{{ log.action }}</span>
+                    <span>Mapped to: <strong class="font-mono text-cpse-700">{{ log.to_code }}</strong></span>
+                    <span class="text-slate-400">({{ log.comment }})</span>
+                </div>
+                <div class="flex items-center space-x-3 text-slate-400">
+                    <span class="text-slate-600 font-medium">{{ log.performed_by }}</span>
+                    <span>{{ log.timestamp|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-4 text-slate-400 text-xs">No audit logs yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

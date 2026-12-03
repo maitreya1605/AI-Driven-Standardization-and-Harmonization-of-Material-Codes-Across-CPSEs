@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Import CPSE Material Catalog{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="pb-2 border-b border-slate-200">
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Import CPSE Material Catalog</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Upload legacy inventory, SAP ERP dump, or MRO master catalogs from
+            public enterprises</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <form method="POST" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                    Select Target CPSE:
+                </label>
+                <select name="cpse_id" required
+                    class="w-full p-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="">-- Choose Central Public Sector Enterprise --</option>
+                    {% for c in all_cpses %}
+                    <option value="{{ c.id }}">{{ c.code }} - {{ c.name }} ({{ c.sector }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">
+                    Upload CSV Catalog File:
+                </label>
+                <div
+                    class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:bg-slate-50/50 transition cursor-pointer">
+                    <i data-lucide="file-spreadsheet" class="w-10 h-10 text-sky-600 mx-auto mb-2"></i>
+                    <div class="text-sm font-semibold text-slate-700">Choose CSV file or drag and drop</div>
+                    <div class="text-xs text-slate-400 mt-1">Columns expected: code, description, unit_price,
+                        annual_procurement_qty, local_uom</div>
+                    <input type="file" name="csv_file" accept=".csv" required
+                        class="mt-4 block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Sample CSV format explanation -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                <span class="font-bold text-slate-700">Sample CSV Template Format:</span>
+                <pre class="bg-slate-800 text-slate-100 p-3 rounded-lg mt-2 overflow-x-auto font-mono text-[11px]">local_material_code,local_description,unit_price,annual_procurement_qty,local_uom
+ONG-VLV-1002,BALL VLV 2 INCH 150# FLG WCB PTFE,8500,45,NOS
+ONG-BLT-5011,HEX HD BLT SS316 M12X50 DIN 933,95,1200,PCS
+ONG-PMP-7721,PMP CNTRFGL 50 CUM/HR 15 KW 3PH 415V,145000,6,SET</pre>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit"
+                    class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow transition flex items-center space-x-2">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Ingest Material Catalog</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

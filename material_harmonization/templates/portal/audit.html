@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Trail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="pb-2 border-b border-slate-200">
+        <h1 class="text-2xl font-bold text-slate-900">Governance & Compliance Audit Trail</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Immutable chronological record of imports, AI deduplication runs,
+            approvals, and standardizations</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <table class="w-full text-left text-xs text-slate-600">
+            <thead class="bg-slate-50 uppercase font-semibold text-slate-500 border-b border-slate-200">
+                <tr>
+                    <th class="px-4 py-3">Timestamp</th>
+                    <th class="px-4 py-3">User</th>
+                    <th class="px-4 py-3">Action</th>
+                    <th class="px-4 py-3">Entity</th>
+                    <th class="px-4 py-3">Details</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for log in page_obj %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-mono text-slate-500 whitespace-nowrap">{{ log.timestamp|date:"Y-m-d
+                        H:i:s" }}</td>
+                    <td class="px-4 py-2.5 font-medium text-slate-800">{{ log.user.username|default:"SYSTEM" }}</td>
+                    <td class="px-4 py-2.5"><span
+                            class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold text-[11px]">{{ log.action
+                            }}</span></td>
+                    <td class="px-4 py-2.5 font-mono">{{ log.entity_type }} #{{ log.entity_id }}</td>
+                    <td class="px-4 py-2.5 font-mono text-[11px] text-slate-500 max-w-md truncate">{{ log.new_values }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-4 py-10 text-center text-slate-400">No audit logs recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

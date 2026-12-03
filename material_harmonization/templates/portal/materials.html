@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Materials Catalog{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-2 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">CPSE Materials Catalog</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Organization-isolated material records with NLP normalization and
+                extracted technical specifications</p>
+        </div>
+        <span class="text-xs font-semibold text-slate-500">Total: {{ total_count }}</span>
+    </div>
+
+    <!-- Add Material Form -->
+    <form method="POST"
+        class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Organization</label>
+            <select name="organization_id" required class="w-full p-2 text-xs border border-slate-300 rounded-lg">
+                {% for o in orgs %}
+                <option value="{{ o.id }}">{{ o.organization_code }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Material Code</label>
+            <input type="text" name="original_material_code" required placeholder="MAT009"
+                class="w-full p-2 text-xs border border-slate-300 rounded-lg">
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Description</label>
+            <input type="text" name="original_description" required placeholder="SS HEX BOLT Grade 304 M10x50"
+                class="w-full p-2 text-xs border border-slate-300 rounded-lg">
+        </div>
+        <div class="flex space-x-2">
+            <input type="text" name="category" placeholder="Category"
+                class="w-full p-2 text-xs border border-slate-300 rounded-lg">
+            <button type="submit"
+                class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-lg cursor-pointer">Add</button>
+        </div>
+    </form>
+
+    <!-- Filter Form -->
+    <form method="GET"
+        class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search code, description..."
+            class="w-full md:w-80 px-3 py-1.5 text-sm border border-slate-300 rounded-lg">
+        <select name="organization" class="w-full md:w-52 py-1.5 px-3 text-sm border border-slate-300 rounded-lg">
+            <option value="">All Accessible CPSEs</option>
+            {% for o in orgs %}
+            <option value="{{ o.id }}" {% if selected_org==o.id|stringformat:"s" %}selected{% endif %}>{{
+                o.organization_code }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit"
+            class="px-4 py-1.5 bg-slate-800 text-white text-sm font-semibold rounded-lg cursor-pointer">Filter</button>
+    </form>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <table class="w-full text-left text-sm text-slate-600">
+            <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500 border-b border-slate-200">
+                <tr>
+                    <th class="px-4 py-3">CPSE & Code</th>
+                    <th class="px-4 py-3">Original & Normalized Description</th>
+                    <th class="px-4 py-3">Extracted Technical Specs</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3 text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for mat in page_obj %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 align-top">
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800">{{
+                            mat.organization.organization_code }}</span>
+                        <div class="font-mono text-xs font-medium mt-1">{{ mat.original_material_code }}</div>
+                        <div class="text-[11px] text-slate-400">UOM: {{ mat.unit_of_measurement }}</div>
+                    </td>
+                    <td class="px-4 py-3 align-top max-w-sm">
+                        <div class="text-xs font-semibold text-slate-900">{{ mat.original_description }}</div>
+                        <div class="text-xs text-slate-500 mt-1 italic">Norm: {{ mat.normalized_description }}</div>
+                    </td>
+                    <td class="px-4 py-3 align-top max-w-xs">
+                        <div class="flex flex-wrap gap-1">
+                            {% for k, v in mat.technical_specifications.items %}
+                            <span
+                                class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-sky-50 text-sky-700 border border-sky-100">{{
+                                k }}: {{ v }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 align-top text-xs">{{ mat.category|default:"-" }}</td>
+                    <td class="px-4 py-3 align-top text-center whitespace-nowrap">
+                        <form action="{% url 'portal-material-standardize' mat.id %}" method="POST" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" title="Generate Standard Proposal"
+                                class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200 cursor-pointer">Standardize</button>
+                        </form>
+                        <form action="{% url 'portal-material-delete' mat.id %}" method="POST" class="inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="px-2 py-1 rounded bg-rose-50 text-rose-700 text-xs font-semibold border border-rose-200 cursor-pointer">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-4 py-10 text-center text-slate-400">No materials found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

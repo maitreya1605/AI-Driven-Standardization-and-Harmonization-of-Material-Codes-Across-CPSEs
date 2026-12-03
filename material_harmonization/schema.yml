@@ -1,0 +1,2215 @@
+openapi: 3.0.3
+info:
+  title: CPSE Material Standardization & Harmonization API
+  version: 1.0.0
+  description: AI-Driven Standardization, Deduplication, and Harmonization of Material
+    Codes Across CPSEs
+paths:
+  /api/v1/analytics/categories/:
+    get:
+      operationId: v1_analytics_categories_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+                description: Unspecified response body
+          description: ''
+  /api/v1/analytics/duplicates/:
+    get:
+      operationId: v1_analytics_duplicates_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/analytics/organizations/:
+    get:
+      operationId: v1_analytics_organizations_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+                description: Unspecified response body
+          description: ''
+  /api/v1/analytics/overview/:
+    get:
+      operationId: v1_analytics_overview_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/audit/logs/:
+    get:
+      operationId: v1_audit_logs_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: entity_id
+        schema:
+          type: string
+      - in: query
+        name: entity_type
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: user
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomTokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomTokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomTokenObtainPairRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/profile/:
+    get:
+      operationId: v1_auth_profile_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    put:
+      operationId: v1_auth_profile_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    patch:
+      operationId: v1_auth_profile_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: v1_auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/v1/deduplication/candidates/:
+    get:
+      operationId: v1_deduplication_candidates_list
+      parameters:
+      - in: query
+        name: confidence_tier
+        schema:
+          type: string
+      - in: query
+        name: match_status
+        schema:
+          type: string
+          enum:
+          - APPROVED
+          - PENDING
+          - REJECTED
+        description: |-
+          * `PENDING` - Pending Review
+          * `APPROVED` - Approved Duplicate
+          * `REJECTED` - Rejected / Not Duplicate
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDuplicateCandidateList'
+          description: ''
+  /api/v1/deduplication/candidates/{id}/:
+    get:
+      operationId: v1_deduplication_candidates_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateCandidate'
+          description: ''
+  /api/v1/deduplication/candidates/{id}/approve/:
+    post:
+      operationId: v1_deduplication_candidates_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateCandidateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DuplicateCandidateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DuplicateCandidateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateCandidate'
+          description: ''
+  /api/v1/deduplication/candidates/{id}/reject/:
+    post:
+      operationId: v1_deduplication_candidates_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateRejectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DuplicateRejectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DuplicateRejectRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateReject'
+          description: ''
+  /api/v1/deduplication/run/:
+    post:
+      operationId: v1_deduplication_run_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateRunRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DuplicateRunRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DuplicateRunRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateRun'
+          description: ''
+  /api/v1/harmonization/{id}/:
+    get:
+      operationId: v1_harmonization_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialMapping'
+          description: ''
+  /api/v1/harmonization/create/:
+    post:
+      operationId: v1_harmonization_create_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HarmonizationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HarmonizationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HarmonizationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HarmonizationCreate'
+          description: ''
+  /api/v1/harmonization/mappings/:
+    get:
+      operationId: v1_harmonization_mappings_list
+      parameters:
+      - in: query
+        name: approval_status
+        schema:
+          type: string
+          enum:
+          - APPROVED
+          - PENDING
+          - REJECTED
+        description: |-
+          * `PENDING` - Pending
+          * `APPROVED` - Approved
+          * `REJECTED` - Rejected
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - in: query
+        name: matching_method
+        schema:
+          type: string
+          enum:
+          - AI_PIPELINE
+          - DEDUP_MERGE
+          - MANUAL
+        description: |-
+          * `AI_PIPELINE` - AI Matching Pipeline
+          * `DEDUP_MERGE` - Duplicate Approval Merge
+          * `MANUAL` - Manual Mapping
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: standard_material
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMaterialMappingList'
+          description: ''
+  /api/v1/import/jobs/:
+    get:
+      operationId: v1_import_jobs_list
+      parameters:
+      - in: query
+        name: file_type
+        schema:
+          type: string
+          enum:
+          - CSV
+          - XLS
+          - XLSX
+        description: |-
+          * `CSV` - CSV
+          * `XLSX` - Excel (XLSX)
+          * `XLS` - Excel (XLS)
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organization
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - COMPLETED
+          - FAILED
+          - PENDING
+          - PROCESSING
+        description: |-
+          * `PENDING` - Pending
+          * `PROCESSING` - Processing
+          * `COMPLETED` - Completed
+          * `FAILED` - Failed
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedImportJobList'
+          description: ''
+  /api/v1/import/jobs/{id}/:
+    get:
+      operationId: v1_import_jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/import/jobs/{id}/errors/:
+    get:
+      operationId: v1_import_jobs_errors_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/import/upload/:
+    post:
+      operationId: v1_import_upload_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileUploadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FileUploadRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileUpload'
+          description: ''
+  /api/v1/materials/:
+    get:
+      operationId: v1_materials_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organization
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: subcategory
+        schema:
+          type: string
+      - in: query
+        name: unit_of_measurement
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMaterialList'
+          description: ''
+    post:
+      operationId: v1_materials_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+          description: ''
+  /api/v1/materials/{id}/:
+    get:
+      operationId: v1_materials_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this material.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+          description: ''
+    put:
+      operationId: v1_materials_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this material.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+          description: ''
+    patch:
+      operationId: v1_materials_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this material.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMaterialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMaterialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMaterialRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+          description: ''
+    delete:
+      operationId: v1_materials_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this material.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/organizations/:
+    get:
+      operationId: v1_organizations_list
+      parameters:
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: organization_type
+        schema:
+          type: string
+          enum:
+          - CENTRAL_PSU
+          - MAHARATNA
+          - MINIRATNA
+          - NAVRATNA
+          - REGULATOR
+        description: |-
+          * `MAHARATNA` - Maharatna CPSE
+          * `NAVRATNA` - Navratna CPSE
+          * `MINIRATNA` - Miniratna CPSE
+          * `CENTRAL_PSU` - Central PSU / Authority
+          * `REGULATOR` - Regulatory / Coordinating Body
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrganizationList'
+          description: ''
+    post:
+      operationId: v1_organizations_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/v1/organizations/{id}/:
+    get:
+      operationId: v1_organizations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    put:
+      operationId: v1_organizations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: v1_organizations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    delete:
+      operationId: v1_organizations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/standardization/{id}/approve/:
+    post:
+      operationId: v1_standardization_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandardMaterialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StandardMaterialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StandardMaterialRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardMaterial'
+          description: ''
+  /api/v1/standardization/generate/:
+    post:
+      operationId: v1_standardization_generate_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateStandardRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenerateStandardRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenerateStandardRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateStandard'
+          description: ''
+  /api/v1/standardization/pending/:
+    get:
+      operationId: v1_standardization_pending_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - APPROVED
+          - DRAFT
+          - PENDING_APPROVAL
+          - REJECTED
+        description: |-
+          * `DRAFT` - Draft
+          * `PENDING_APPROVAL` - Pending Approval
+          * `APPROVED` - Approved
+          * `REJECTED` - Rejected
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStandardMaterialList'
+          description: ''
+components:
+  schemas:
+    ApprovalStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `APPROVED` - Approved
+        * `REJECTED` - Rejected
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          nullable: true
+        username:
+          type: string
+          readOnly: true
+          default: SYSTEM
+        action:
+          type: string
+          maxLength: 100
+        entity_type:
+          type: string
+          maxLength: 100
+        entity_id:
+          type: string
+          maxLength: 100
+        old_values: {}
+        new_values: {}
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - entity_id
+      - entity_type
+      - id
+      - timestamp
+      - username
+    CustomTokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    DuplicateCandidate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        material_a:
+          type: integer
+        material_b:
+          type: integer
+        material_a_detail:
+          allOf:
+          - $ref: '#/components/schemas/Material'
+          readOnly: true
+        material_b_detail:
+          allOf:
+          - $ref: '#/components/schemas/Material'
+          readOnly: true
+        semantic_similarity:
+          type: number
+          format: double
+        specification_similarity:
+          type: number
+          format: double
+        category_similarity:
+          type: number
+          format: double
+        overall_score:
+          type: number
+          format: double
+        confidence_tier:
+          type: string
+          maxLength: 20
+        match_status:
+          $ref: '#/components/schemas/MatchStatusEnum'
+        mismatch_reasons: {}
+        reviewed_by:
+          type: integer
+          nullable: true
+        reviewed_by_username:
+          type: string
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - material_a
+      - material_a_detail
+      - material_b
+      - material_b_detail
+      - reviewed_by_username
+    DuplicateCandidateRequest:
+      type: object
+      properties:
+        material_a:
+          type: integer
+        material_b:
+          type: integer
+        semantic_similarity:
+          type: number
+          format: double
+        specification_similarity:
+          type: number
+          format: double
+        category_similarity:
+          type: number
+          format: double
+        overall_score:
+          type: number
+          format: double
+        confidence_tier:
+          type: string
+          minLength: 1
+          maxLength: 20
+        match_status:
+          $ref: '#/components/schemas/MatchStatusEnum'
+        mismatch_reasons: {}
+        reviewed_by:
+          type: integer
+          nullable: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - material_a
+      - material_b
+    DuplicateReject:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+    DuplicateRejectRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+    DuplicateRun:
+      type: object
+      properties:
+        cross_org_only:
+          type: boolean
+          default: true
+    DuplicateRunRequest:
+      type: object
+      properties:
+        cross_org_only:
+          type: boolean
+          default: true
+    FileTypeEnum:
+      enum:
+      - CSV
+      - XLSX
+      - XLS
+      type: string
+      description: |-
+        * `CSV` - CSV
+        * `XLSX` - Excel (XLSX)
+        * `XLS` - Excel (XLS)
+    FileUpload:
+      type: object
+      properties:
+        organization:
+          type: integer
+        file:
+          type: string
+          format: uri
+        column_mapping: {}
+      required:
+      - file
+    FileUploadRequest:
+      type: object
+      properties:
+        organization:
+          type: integer
+        file:
+          type: string
+          format: binary
+        column_mapping: {}
+      required:
+      - file
+    GenerateStandard:
+      type: object
+      properties:
+        material_id:
+          type: integer
+        category:
+          type: string
+          default: ''
+      required:
+      - material_id
+    GenerateStandardRequest:
+      type: object
+      properties:
+        material_id:
+          type: integer
+        category:
+          type: string
+          default: ''
+      required:
+      - material_id
+    HarmonizationCreate:
+      type: object
+      properties:
+        material_ids:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+        standard_material_id:
+          type: integer
+        confidence_score:
+          type: number
+          format: double
+          maximum: 1.0
+          minimum: 0.0
+          default: 1.0
+        matching_method:
+          allOf:
+          - $ref: '#/components/schemas/MatchingMethodEnum'
+          default: MANUAL
+        approve_immediately:
+          type: boolean
+          default: false
+        replace_existing:
+          type: boolean
+          default: true
+      required:
+      - material_ids
+      - standard_material_id
+    HarmonizationCreateRequest:
+      type: object
+      properties:
+        material_ids:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+        standard_material_id:
+          type: integer
+        confidence_score:
+          type: number
+          format: double
+          maximum: 1.0
+          minimum: 0.0
+          default: 1.0
+        matching_method:
+          allOf:
+          - $ref: '#/components/schemas/MatchingMethodEnum'
+          default: MANUAL
+        approve_immediately:
+          type: boolean
+          default: false
+        replace_existing:
+          type: boolean
+          default: true
+      required:
+      - material_ids
+      - standard_material_id
+    ImportJob:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization:
+          type: integer
+        organization_code:
+          type: string
+          readOnly: true
+        uploaded_file:
+          type: string
+          format: uri
+        file_type:
+          allOf:
+          - $ref: '#/components/schemas/FileTypeEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportJobStatusEnum'
+          readOnly: true
+        column_mapping: {}
+        total_rows:
+          type: integer
+          readOnly: true
+        successful_rows:
+          type: integer
+          readOnly: true
+        failed_rows:
+          type: integer
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - completed_at
+      - created_at
+      - created_by
+      - failed_rows
+      - file_type
+      - id
+      - organization
+      - organization_code
+      - status
+      - successful_rows
+      - total_rows
+      - uploaded_file
+    ImportJobStatusEnum:
+      enum:
+      - PENDING
+      - PROCESSING
+      - COMPLETED
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `PROCESSING` - Processing
+        * `COMPLETED` - Completed
+        * `FAILED` - Failed
+    MatchStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      type: string
+      description: |-
+        * `PENDING` - Pending Review
+        * `APPROVED` - Approved Duplicate
+        * `REJECTED` - Rejected / Not Duplicate
+    MatchingMethodEnum:
+      enum:
+      - AI_PIPELINE
+      - DEDUP_MERGE
+      - MANUAL
+      type: string
+      description: |-
+        * `AI_PIPELINE` - AI Matching Pipeline
+        * `DEDUP_MERGE` - Duplicate Approval Merge
+        * `MANUAL` - Manual Mapping
+    Material:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization:
+          type: integer
+        organization_code:
+          type: string
+          readOnly: true
+        organization_name:
+          type: string
+          readOnly: true
+        original_material_code:
+          type: string
+          maxLength: 100
+        original_description:
+          type: string
+        normalized_description:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          maxLength: 120
+        subcategory:
+          type: string
+          maxLength: 120
+        manufacturer:
+          type: string
+          maxLength: 150
+        technical_specifications: {}
+        unit_of_measurement:
+          type: string
+          maxLength: 30
+        source_file:
+          type: string
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - normalized_description
+      - organization
+      - organization_code
+      - organization_name
+      - original_description
+      - original_material_code
+      - updated_at
+    MaterialMapping:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        material:
+          type: integer
+        organization_code:
+          type: string
+          readOnly: true
+        original_material_code:
+          type: string
+          readOnly: true
+        original_description:
+          type: string
+          readOnly: true
+        standard_material:
+          type: integer
+        common_material_code:
+          type: string
+          readOnly: true
+        standardized_description:
+          type: string
+          readOnly: true
+        confidence_score:
+          type: number
+          format: double
+        matching_method:
+          $ref: '#/components/schemas/MatchingMethodEnum'
+        approval_status:
+          $ref: '#/components/schemas/ApprovalStatusEnum'
+        is_active:
+          type: boolean
+          default: true
+        approved_by:
+          type: integer
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - common_material_code
+      - created_at
+      - id
+      - material
+      - organization_code
+      - original_description
+      - original_material_code
+      - standard_material
+      - standardized_description
+    MaterialRequest:
+      type: object
+      properties:
+        organization:
+          type: integer
+        original_material_code:
+          type: string
+          minLength: 1
+          maxLength: 100
+        original_description:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          maxLength: 120
+        subcategory:
+          type: string
+          maxLength: 120
+        manufacturer:
+          type: string
+          maxLength: 150
+        technical_specifications: {}
+        unit_of_measurement:
+          type: string
+          maxLength: 30
+        source_file:
+          type: string
+          maxLength: 255
+      required:
+      - organization
+      - original_description
+      - original_material_code
+    Organization:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        organization_code:
+          type: string
+          maxLength: 30
+        organization_type:
+          $ref: '#/components/schemas/OrganizationTypeEnum'
+        description:
+          type: string
+        is_active:
+          type: boolean
+        material_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - material_count
+      - name
+      - organization_code
+    OrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        organization_code:
+          type: string
+          minLength: 1
+          maxLength: 30
+        organization_type:
+          $ref: '#/components/schemas/OrganizationTypeEnum'
+        description:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - name
+      - organization_code
+    OrganizationTypeEnum:
+      enum:
+      - MAHARATNA
+      - NAVRATNA
+      - MINIRATNA
+      - CENTRAL_PSU
+      - REGULATOR
+      type: string
+      description: |-
+        * `MAHARATNA` - Maharatna CPSE
+        * `NAVRATNA` - Navratna CPSE
+        * `MINIRATNA` - Miniratna CPSE
+        * `CENTRAL_PSU` - Central PSU / Authority
+        * `REGULATOR` - Regulatory / Coordinating Body
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedDuplicateCandidateList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DuplicateCandidate'
+    PaginatedImportJobList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportJob'
+    PaginatedMaterialList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Material'
+    PaginatedMaterialMappingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialMapping'
+    PaginatedOrganizationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+    PaginatedStandardMaterialList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StandardMaterial'
+    PatchedMaterialRequest:
+      type: object
+      properties:
+        organization:
+          type: integer
+        original_material_code:
+          type: string
+          minLength: 1
+          maxLength: 100
+        original_description:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          maxLength: 120
+        subcategory:
+          type: string
+          maxLength: 120
+        manufacturer:
+          type: string
+          maxLength: 150
+        technical_specifications: {}
+        unit_of_measurement:
+          type: string
+          maxLength: 30
+        source_file:
+          type: string
+          maxLength: 255
+    PatchedOrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        organization_code:
+          type: string
+          minLength: 1
+          maxLength: 30
+        organization_type:
+          $ref: '#/components/schemas/OrganizationTypeEnum'
+        description:
+          type: string
+        is_active:
+          type: boolean
+    PatchedUserProfileRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 20
+    Register:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        organization:
+          type: integer
+          nullable: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - id
+      - username
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        organization:
+          type: integer
+          nullable: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - password
+      - username
+    RoleEnum:
+      enum:
+      - SUPERADMIN
+      - ADMIN
+      - OFFICER
+      - REVIEWER
+      type: string
+      description: |-
+        * `SUPERADMIN` - Super Admin
+        * `ADMIN` - Organization Admin
+        * `OFFICER` - Procurement Officer
+        * `REVIEWER` - Material Reviewer
+    StandardMaterial:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        common_material_code:
+          type: string
+          readOnly: true
+        standardized_description:
+          type: string
+        category:
+          type: string
+          maxLength: 120
+        subcategory:
+          type: string
+          maxLength: 120
+        material_attributes: {}
+        unit_of_measurement:
+          type: string
+          maxLength: 30
+        status:
+          $ref: '#/components/schemas/StandardMaterialStatusEnum'
+        mapped_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - common_material_code
+      - created_at
+      - id
+      - mapped_count
+      - standardized_description
+      - updated_at
+    StandardMaterialRequest:
+      type: object
+      properties:
+        standardized_description:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          maxLength: 120
+        subcategory:
+          type: string
+          maxLength: 120
+        material_attributes: {}
+        unit_of_measurement:
+          type: string
+          minLength: 1
+          maxLength: 30
+        status:
+          $ref: '#/components/schemas/StandardMaterialStatusEnum'
+      required:
+      - standardized_description
+    StandardMaterialStatusEnum:
+      enum:
+      - DRAFT
+      - PENDING_APPROVAL
+      - APPROVED
+      - REJECTED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PENDING_APPROVAL` - Pending Approval
+        * `APPROVED` - Approved
+        * `REJECTED` - Rejected
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        organization:
+          type: integer
+          readOnly: true
+          nullable: true
+        organization_code:
+          type: string
+          readOnly: true
+        organization_name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        phone:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - id
+      - is_active
+      - organization
+      - organization_code
+      - organization_name
+      - role
+      - username
+    UserProfileRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - username
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

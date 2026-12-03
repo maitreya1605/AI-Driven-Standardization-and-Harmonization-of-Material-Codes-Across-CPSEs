@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Code Harmonizer & Live Tester{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="pb-2 border-b border-slate-200">
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">AI Code Harmonizer & Sandbox</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Test real-time NLP text normalization, abbreviation resolution,
+            engineering attribute extraction, and TF-IDF semantic similarity matching</p>
+    </div>
+
+    <!-- Playground Input Card -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">
+                    Enter Raw ERP Material Description:
+                </label>
+                <div class="relative">
+                    <textarea name="description" rows="3" required
+                        placeholder="e.g. HEX HD BLT SS316 M12X50 DIN 933 or PMP CNTRFGL 50 CUM/HR 15 KW 3PH 415V"
+                        class="w-full p-3.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-inner">{{ input_text }}</textarea>
+                </div>
+            </div>
+
+            <!-- Sample Queries -->
+            <div>
+                <span class="text-xs text-slate-400 font-medium">Or try an Indian CPSE sample item:</span>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    {% for q in sample_queries %}
+                    <button type="button"
+                        onclick="document.querySelector('textarea[name=description]').value = '{{ q }}'; document.forms[0].submit();"
+                        class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200 transition font-mono">
+                        {{ q }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button type="submit"
+                    class="bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-md flex items-center space-x-2 transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Harmonize with AI Engine</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- AI Results Presentation -->
+    {% if result %}
+    <div class="space-y-6">
+
+        <!-- Stage 1 & 2: Normalization & Attributes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Normalization Output -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <div
+                    class="flex items-center space-x-2 mb-2 text-sky-700 font-semibold text-xs uppercase tracking-wider">
+                    <i data-lucide="binary" class="w-4 h-4"></i>
+                    <span>1. Normalized & Abbreviation-Expanded Text</span>
+                </div>
+                <div
+                    class="bg-slate-50 p-3 rounded-lg font-mono text-xs text-slate-800 border border-slate-200 break-words leading-relaxed">
+                    {{ result.clean_description }}
+                </div>
+                <div class="mt-2 text-[11px] text-slate-400">
+                    Industry abbreviations resolved, dimensions standardized, noise punctuation removed.
+                </div>
+            </div>
+
+            <!-- Attributes Extracted -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                <div
+                    class="flex items-center space-x-2 mb-2 text-indigo-700 font-semibold text-xs uppercase tracking-wider">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                    <span>2. Extracted Engineering Parameters</span>
+                </div>
+                {% if result.extracted_attributes %}
+                <div class="grid grid-cols-2 gap-2">
+                    {% for k, v in result.extracted_attributes.items %}
+                    <div class="bg-indigo-50/50 border border-indigo-100 p-2 rounded-lg">
+                        <div class="text-[10px] text-indigo-600 uppercase font-medium">{{ k }}</div>
+                        <div class="text-xs font-mono font-bold text-slate-900 mt-0.5">{{ v }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-xs text-slate-400 italic p-3">No specific engineering parameters detected in text.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stage 3: Standard Canonical Match -->
+        <div
+            class="bg-white rounded-xl border-2 {% if result.confidence >= 0.82 %}border-emerald-500{% elif result.confidence >= 0.50 %}border-amber-400{% else %}border-rose-400{% endif %} p-6 shadow-sm">
+            <div
+                class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
+                <div>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider {% if result.confidence >= 0.82 %}text-emerald-700{% elif result.confidence >= 0.50 %}text-amber-700{% else %}text-rose-700{% endif %}">
+                        Recommended Canonical Standard Code
+                    </span>
+                    <h2 class="text-2xl font-mono font-extrabold text-slate-900 mt-1">
+                        {{ result.match.standard_code }}
+                    </h2>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-slate-400">Confidence Score</div>
+                    <div
+                        class="text-3xl font-extrabold {% if result.confidence >= 0.82 %}text-emerald-700{% elif result.confidence >= 0.50 %}text-amber-700{% else %}text-rose-700{% endif %}">
+                        {% widthratio result.confidence 1 100 %}%
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="text-base font-semibold text-slate-800">
+                    {{ result.match.standard_name }}
+                </div>
+                <div class="mt-2 text-xs text-slate-600 flex items-center space-x-3">
+                    <span>Category: <strong>{{ result.match.category.name }}</strong></span>
+                    <span>•</span>
+                    <span>Noun: <strong>{{ result.match.noun }}</strong></span>
+                    <span>•</span>
+                    <span>Modifier: <strong>{{ result.match.modifier|default:"None" }}</strong></span>
+                    <span>•</span>
+                    <span>Benchmark Price: <strong>₹{{ result.match.benchmark_unit_price|floatformat:2
+                            }}</strong></span>
+                </div>
+                <div
+                    class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 flex items-start space-x-2">
+                    <i data-lucide="info" class="w-4 h-4 text-sky-600 mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <span class="font-bold">AI Rationale:</span> {{ result.explanation }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alternative Candidates -->
+            {% if result.alternatives %}
+            <div class="mt-5 pt-4 border-t border-slate-100">
+                <span class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Alternative Candidate
+                    Codes</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
+                    {% for alt in result.alternatives %}
+                    <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono font-bold text-cpse-700">{{ alt.standard_code }}</span>
+                            <span class="font-semibold text-slate-500">{% widthratio alt.score 1 100 %}%</span>
+                        </div>
+                        <div class="text-slate-600 mt-1 line-clamp-2">{{ alt.standard_name }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
